@@ -47,7 +47,7 @@ form.addEventListener('submit', (event) => {
     const data = Object.fromEntries(new FormData(form));
     statusBox.textContent =
         `Kiitos, ${data.name}! Ilmoittautumisesi on tarkistettu ja valmis. ` +
-        'Lomaketta ei ole vielä yhdistetty seuran sähköpostiin, joten tietoja ei ole lähetetty minnekään.';
+        'Lomaketta ei ole vielä yhdistetty seuran sähköpostiin, joten seura ei ole saanut tietojasi.';
     localStorage.removeItem(KEY);
     form.reset();
 });
