@@ -143,6 +143,33 @@ button:focus {
     display: none;
 }
 
+.matches li[hidden] {
+    display: none;
+}
+
+[aria-invalid="true"] {
+    border-color: var(--color-error);
+    border-left-width: 0.5rem;
+}
+
+.error:empty {
+    display: none;
+}
+
+#form-status,
+#list-status {
+    font-weight: bold;
+}
+
+[popover] {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-text);
+    padding: var(--space-m);
+    max-width: 24rem;
+}
+
+
 /* Työpöytä: eri asettelu kuin puhelimessa */
 @media (min-width: 900px) {
     body {

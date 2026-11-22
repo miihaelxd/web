@@ -19,31 +19,40 @@
         </ul>
     </nav>
     <main>
-        <h2>Otteluohjelma</h2>
+    <h2>Otteluohjelma</h2>
 
-        <h3>Tulevat ottelut</h3>
-        <ul class="matches">
-            <li>
-                <strong>La 28.11.2026 klo 15.00</strong><br>
-                Lapuan Lepakot - Esimerkki Salibandy<br>
-                Lapuan urheiluhalli
-            </li>
-            <li>
-                <strong>Su 6.12.2026 klo 12.00</strong><br>
-                Vastustaja Ry - Lapuan Lepakot<br>
-                Vastustajan halli
-            </li>
-        </ul>
+    <form id="filter-form">
+        <label for="search">Hae joukkueella tai paikalla</label>
+        <input id="search" name="search" type="search">
 
-        <h3>Menneet tulokset</h3>
-        <ul class="matches">
-            <li>
-                <strong>La 14.11.2026</strong><br>
-                Lapuan Lepakot 6 - 4 Esimerkki Salibandy
-            </li>
-            <li>
-                <strong>Su 8.11.2026</strong><br>
-                Vastustaja Ry 3 - 3 Lapuan Lepakot
-            </li>
-        </ul>
-    </main>
+        <label for="type">Näytä</label>
+        <select id="type" name="type">
+            <option value="all">Kaikki</option>
+            <option value="upcoming">Tulevat ottelut</option>
+            <option value="past">Menneet tulokset</option>
+        </select>
+    </form>
+
+    <p id="list-status" role="status"></p>
+
+    <ul class="matches" id="match-list">
+        <li data-type="upcoming">
+            <strong>La 28.11.2026 klo 15.00</strong><br>
+            Lapuan Lepakot - Esimerkki Salibandy<br>
+            Lapuan urheiluhalli
+        </li>
+        <li data-type="upcoming">
+            <strong>Su 6.12.2026 klo 12.00</strong><br>
+            Vastustaja Ry - Lapuan Lepakot<br>
+            Vastustajan halli
+        </li>
+        <li data-type="past">
+            <strong>La 14.11.2026</strong><br>
+            Lapuan Lepakot 6 - 4 Esimerkki Salibandy
+        </li>
+        <li data-type="past">
+            <strong>Su 8.11.2026</strong><br>
+            Vastustaja Ry 3 - 3 Lapuan Lepakot
+        </li>
+    </ul>
+</main>
