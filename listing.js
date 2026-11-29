@@ -1,9 +1,9 @@
 const KEY = 'lepakot-listing-filter';
 const form = document.querySelector('#filter-form');
-const items = document.querySelectorAll('#match-list li');
 const statusBox = document.querySelector('#list-status');
 
 function update() {
+    const items = document.querySelectorAll('#match-list li');
     const text = form.elements.search.value.trim().toLowerCase();
     const type = form.elements.type.value;
     let shown = 0;
@@ -33,4 +33,100 @@ try {
 } catch (error) {
     localStorage.removeItem(KEY);
 }
-update();
+
+
+async function fetchWithRetry(url) {
+    for (let yritys = 1; yritys <= 6; yritys++) {
+        const res = await fetch(url);
+        if (res.status === 429) {
+            const retryAfter = Number(res.headers.get('Retry-After')) || 2;
+            await new Promise((r) => setTimeout(r, retryAfter * 1000));
+            continue;
+        }
+        if (res.status === 500) {
+            await new Promise((r) => setTimeout(r, 1000));
+            continue;
+        }
+        if (!res.ok) {
+            throw new Error(`Virhe: ${res.status}`);
+        }
+        return res;
+    }
+    throw new Error('Haku epäonnistui usean yrityksen jälkeen.');
+}
+
+
+
+async function loadMatches() {
+    statusBox.textContent = 'Ladataan...';
+    const baseUrl = 'https://vectorsigma.org/briefer/api/v1/items?customer=2&lang=fi';
+    let nextUrl = baseUrl;
+
+    try {
+        while (nextUrl) {
+            const res = await fetchWithRetry(nextUrl);
+            const data = await res.json();
+            const matches = data.items;
+
+            for (const match of matches) {
+                const li = document.createElement('li');
+                let paikkaTyyppi = 'Vieras';
+                if (match.home) {
+                    paikkaTyyppi = 'Koti';
+                }
+                li.dataset.type = match.result === null ? 'upcoming' : 'past';
+                const tulos = match.result ? ` – tulos ${match.result}` : '';
+                li.textContent = `${match.date} ${match.time} | ${match.team} – ${match.opponent} | ${match.venue} (${paikkaTyyppi}) ${tulos}`;
+                document.querySelector('#match-list').append(li);
+            }
+
+            update();
+            nextUrl = data.next ? `${baseUrl}&cursor=${encodeURIComponent(data.next)}` : null;
+        }
+    } catch (error) {
+        statusBox.textContent = 'Otteluiden lataus epäonnistui. Yritä päivittää sivu.';
+    }
+}
+
+loadMatches();
+
+async function loadCustomer() {
+    const box = document.createElement('section');
+    document.querySelector('#match-list').after(box);
+
+    try {
+        const res = await fetchWithRetry('https://vectorsigma.org/briefer/api/v1/customer?customer=2&lang=fi');
+        const data = await res.json();
+
+        const heading = document.createElement('h2');
+        heading.textContent = data.company || 'Seuran tiedot';
+        box.append(heading);
+
+        const info = document.createElement('p');
+        info.textContent = [data.type, data.town, data.contact ? `Yhteyshenkilö: ${data.contact}` : null]
+            .filter(Boolean)
+            .join(' • ');
+        box.append(info);
+
+        if (Array.isArray(data.training) && data.training.length > 0) {
+            const subHeading = document.createElement('h3');
+            subHeading.textContent = 'Harjoitusajat';
+            box.append(subHeading);
+
+            const list = document.createElement('ul');
+            for (const slot of data.training) {
+                const li = document.createElement('li');
+                li.textContent = `${slot.team}: ${slot.day} klo ${slot.time} (${slot.place})`;
+                list.append(li);
+            }
+            box.append(list);
+        }
+    } catch (error) {
+        const p = document.createElement('p');
+        p.textContent = 'Seuran tiedot eivät ole juuri nyt saatavilla.';
+        box.append(p);
+    }
+}
+
+loadCustomer();
+
