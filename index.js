@@ -83,3 +83,97 @@ async function loadNextMatch() {
 }
 
 loadNextMatch();
+
+const NEWS_KEY = 'lepakot-news-read';
+
+function loadReadIds() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(NEWS_KEY));
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveReadIds(ids) {
+    try {
+        localStorage.setItem(NEWS_KEY, JSON.stringify(ids));
+    } catch (error) {
+        // tallennus ei onnistunut, uutinen himmenee silti tällä kertaa
+    }
+}
+
+function formatDate(text) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? '');
+    return m ? `${Number(m[3])}.${Number(m[2])}.${m[1]}` : (text ?? '');
+}
+
+function renderNews(item, readIds) {
+    const article = document.createElement('article');
+    article.className = 'news-item';
+    article.dataset.id = item.id;
+
+    const heading = document.createElement('h3');
+    heading.textContent = item.title ?? '';
+
+    const date = document.createElement('p');
+    date.textContent = formatDate(item.date);
+
+    const text = document.createElement('p');
+    text.textContent = item.text ?? '';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Merkitse luetuksi';
+
+    if (readIds.includes(String(item.id))) {
+        article.dataset.read = 'true';
+        button.setAttribute('aria-pressed', 'true');
+    }
+
+    button.addEventListener('click', () => {
+        article.dataset.read = 'true';
+        button.setAttribute('aria-pressed', 'true');
+        const ids = loadReadIds();
+        if (!ids.includes(String(item.id))) {
+            ids.push(String(item.id));
+            saveReadIds(ids);
+        }
+    });
+
+    article.append(heading, date, text, button);
+    return article;
+}
+
+async function loadNews() {
+    const section = document.querySelector('#news');
+    const status = document.querySelector('#news-status');
+    if (!section || !status) return;
+
+    status.textContent = 'Ladataan uutisia...';
+
+    let items;
+    try {
+        const res = await fetchWithRetry('https://vectorsigma.org/briefer/api/v1/news?customer=2&lang=fi');
+        const data = await res.json();
+        items = (data.items ?? [])
+            .filter((item) => item && item.id != null)
+            .slice(0, 3);
+    } catch (error) {
+        status.textContent = 'Uutiset eivät ole juuri nyt saatavilla.';
+        return;
+    }
+
+    if (items.length === 0) {
+        status.textContent = 'Uutisia ei ole juuri nyt.';
+        return;
+    }
+
+    const readIds = loadReadIds();
+    status.remove();
+    for (const item of items) {
+        section.append(renderNews(item, readIds));
+    }
+}
+
+loadNews();

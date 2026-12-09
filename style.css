@@ -206,11 +206,28 @@ button:focus {
         padding: var(--space-m) var(--space-xl);
     }
 }
-    @media (prefers-reduced-motion: reduce) {
+ @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+.news-item {
+    background-color: var(--color-surface);
+    border-left: 6px solid var(--color-accent);
+    padding: 0.75rem var(--space-m);
+    margin-bottom: 0.75rem;
+}
+
+.news-item button {
+    width: auto;
+    margin-top: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+}
+
+.news-item[data-read="true"] {
+    opacity: 0.75;
 }
