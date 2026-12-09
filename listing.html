@@ -21,7 +21,7 @@
     <main>
     <h2>Otteluohjelma</h2>
 
-    <form id="filter-form">
+    <form id="filter-form" hidden>
         <label for="search">Hae joukkueella tai paikalla</label>
         <input id="search" name="search" type="search">
 
@@ -34,10 +34,11 @@
     </form>
 
     <p id="list-status" role="status"></p>
+    <p id="list-fallback">Otteluohjelma ei latautunut. Ottelut ja harjoitusajat saat seurasta: seura@example.fi.</p>
 
     <ul class="matches" id="match-list">
         
-        </li>
+        
     </ul>
 </main>
     <footer>

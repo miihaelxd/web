@@ -1,6 +1,7 @@
 const KEY = 'lepakot-listing-filter';
 const form = document.querySelector('#filter-form');
 const statusBox = document.querySelector('#list-status');
+form.hidden = false;
 
 function update() {
     const items = document.querySelectorAll('#match-list li');
@@ -36,6 +37,7 @@ try {
 
 
 async function fetchWithRetry(url) {
+    let palvelinVirheet = 0;
     for (let yritys = 1; yritys <= 6; yritys++) {
         const res = await fetch(url);
         if (res.status === 429) {
@@ -43,8 +45,12 @@ async function fetchWithRetry(url) {
             await new Promise((r) => setTimeout(r, retryAfter * 1000));
             continue;
         }
-        if (res.status === 500) {
-            await new Promise((r) => setTimeout(r, 1000));
+        if (res.status >= 500) {
+            palvelinVirheet++;
+            if (palvelinVirheet >= 2) {
+                throw new Error(`Palvelinvirhe: ${res.status}`);
+            }
+            await new Promise((r) => setTimeout(r, 500));
             continue;
         }
         if (!res.ok) {
@@ -55,7 +61,20 @@ async function fetchWithRetry(url) {
     throw new Error('Haku epäonnistui usean yrityksen jälkeen.');
 }
 
+function matchText(match) {
+    const aika = [match.date, match.time].filter(Boolean).join(' ');
+    const ottelu = [match.team, match.opponent].filter(Boolean).join(' – ');
+    let paikkaTyyppi = '';
+    if (match.home === true) paikkaTyyppi = 'Koti';
+    if (match.home === false) paikkaTyyppi = 'Vieras';
+    const paikka = [match.venue, paikkaTyyppi && `(${paikkaTyyppi})`]
+        .filter(Boolean)
+        .join(' ');
+    const tulos = match.result ? `tulos ${match.result}` : '';
 
+    return [aika, ottelu, paikka, tulos].filter(Boolean).join(' | ')
+        || 'Ottelun tiedot puuttuvat';
+}
 
 async function loadMatches() {
     statusBox.textContent = 'Ladataan...';
@@ -66,21 +85,18 @@ async function loadMatches() {
         while (nextUrl) {
             const res = await fetchWithRetry(nextUrl);
             const data = await res.json();
-            const matches = data.items;
+            const matches = data.items ?? [];
 
             for (const match of matches) {
+                if (!match) continue;
                 const li = document.createElement('li');
-                let paikkaTyyppi = 'Vieras';
-                if (match.home) {
-                    paikkaTyyppi = 'Koti';
-                }
-                li.dataset.type = match.result === null ? 'upcoming' : 'past';
-                const tulos = match.result ? ` – tulos ${match.result}` : '';
-                li.textContent = `${match.date} ${match.time} | ${match.team} – ${match.opponent} | ${match.venue} (${paikkaTyyppi}) ${tulos}`;
+                li.dataset.type = match.result == null ? 'upcoming' : 'past';
+                li.textContent = matchText(match);
                 document.querySelector('#match-list').append(li);
             }
 
             update();
+            document.querySelector('#list-fallback')?.remove();
             nextUrl = data.next ? `${baseUrl}&cursor=${encodeURIComponent(data.next)}` : null;
         }
     } catch (error) {
@@ -114,11 +130,16 @@ async function loadCustomer() {
             box.append(subHeading);
 
             const list = document.createElement('ul');
-            for (const slot of data.training) {
-                const li = document.createElement('li');
-                li.textContent = `${slot.team}: ${slot.day} klo ${slot.time} (${slot.place})`;
-                list.append(li);
-            }
+           for (const slot of data.training) {
+    if (!slot) continue;
+    const li = document.createElement('li');
+    const aika = [slot.day, slot.time && `klo ${slot.time}`].filter(Boolean).join(' ');
+    const paikka = slot.place ? `(${slot.place})` : '';
+    li.textContent = [slot.team && `${slot.team}:`, aika, paikka]
+        .filter(Boolean)
+        .join(' ');
+    list.append(li);
+}
             box.append(list);
         }
     } catch (error) {

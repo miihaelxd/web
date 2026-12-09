@@ -11,3 +11,6 @@ Käytin Claudea apuna lomakkeen ja listaussivun koodaamisessa: lomakkeen validoi
 
 ## E4
 Käytin tekoälyä apuna fetch-haun, 429-uudelleenyrityksen, sivutuksen ja virheenkäsittelyn rakentamisessa listing.js-tiedostoon.
+
+## E5
+Käytin Claudea apuna progressiivisen parantamisen korjauksissa: varasisältö, suodattimen piilotus ilman JS:ää, etusivun ottelun haku API:sta
